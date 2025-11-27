@@ -1,19 +1,30 @@
-// you can make it async if you want.
-function fetchData() {
-  let placeName; // Name of the place where you live. It will be shown in the weather widget.
-  const locationAPI = 'http://ip-api.com/json?fields=countryCode,city,lat,lon&lang=de';
-  const wikipediaAPI = 'https://en.wikipedia.org/api/rest_v1/page/summary/' + 'PLACE_NAME???';
-  const weatherAPI = 'https://api.openweathermap.org/data/2.5/onecall?lat=<LATITUDE???>&lon=<LONGITUDE???>&appid=ec6731a7e08dc09dab2c617166cab786'
-  /*
-     you can use `axios.get(....)`
-     then you do all the logic...
-     and you return the following structure:
-     .then((...) => {
+async function fetchData() {
+    try {
+        // Ambil lokasi pengguna berdasarkan IP
+        const locationResponse = await fetch('http://ip-api.com/json?fields=countryCode,city,lat,lon&lang=de');
+        const locationData = await locationResponse.json();
+        const { city, lat, lon } = locationData;
+        const placeName = city;
+
+        // Siapkan API Wikipedia & Weather
+        const wikipediaAPI = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(placeName)}`;
+        const weatherAPI = `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=27951423d0ffd50b331c0a8f5b0de991`;
+
+        // Jalankan API Wikipedia & Weather secara paralel
+        const [wikiResponse, weatherResponse] = await Promise.all([
+            fetch(wikipediaAPI).then(res => res.json()),
+            fetch(weatherAPI).then(res => res.json())
+        ]);
+
+        // Return hasil
         return {
-            place: <NAME OF YOUR PLACE, IN LOCAL LANGUAGE PROBABLY BEST>
-            weather: <RESPONSE FROM WEATHER API>,
-            wikipedia: <RESPONSE FROM WIKIPEDIA API>
-        }
-    });
-    */
+            place: placeName,
+            weather: weatherResponse,
+            wikipedia: wikiResponse
+        };
+
+    } catch (error) {
+        console.error('Terjadi kesalahan:', error);
+        return null;
+    }
 }
